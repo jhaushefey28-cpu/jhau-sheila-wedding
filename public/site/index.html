@@ -497,6 +497,7 @@
       <h2 class="names" style="font-size:2rem;" id="rv-title"></h2>
       <p class="lede" style="margin:6px auto 0;" id="rv-lede"></p>
 
+      <p class="lede" id="rv-closed" data-i18n="rsvp_closed" style="display:none; margin:22px auto 0; font-weight:500; color:var(--gold);">RSVP is now closed. Thank you for your interest!</p>
       <form id="rsvp-form">
         <div class="field">
           <label for="f-name" data-i18n="label_name">Your full name</label>
@@ -580,6 +581,7 @@
       label_message: 'Message for the couple (optional)', btn_send: 'Send my reply',
       rsvp_thanks: "Thank you. We're so happy to have your reply, and we can't wait to celebrate with you.",
       rsvp_table: "You're seated at Table {table}.",
+      rsvp_closed: 'RSVP is now closed. Thank you so much for your interest!',
       rsvp_notfound: "We can't find this name yet. Please type your full name exactly as written on your invitation.",
       skip_intro: 'Skip intro',
       cd_days: 'Days', cd_hours: 'Hours', cd_mins: 'Minutes', cd_secs: 'Seconds',
@@ -605,6 +607,7 @@
       label_message: 'Mensahe para sa couple (optional)', btn_send: 'Ipadala ang sagot ko',
       rsvp_thanks: 'Salamat! Natutuwa kami sa sagot mo at sabik na sabik na kaming makasama ka sa araw na ito.',
       rsvp_table: 'Nakatakda kang maupo sa Table {table}.',
+      rsvp_closed: 'Sarado na ang RSVP. Maraming salamat po!',
       rsvp_notfound: 'Hindi pa namin mahanap ang pangalang ito. Pakisulat ang buong pangalan mo ayon sa nakasulat sa iyong imbitasyon.',
       skip_intro: 'Laktawan ang intro',
       cd_days: 'Araw', cd_hours: 'Oras', cd_mins: 'Minuto', cd_secs: 'Segundo',
@@ -1076,6 +1079,11 @@
     $('#rv-title').textContent = rsvp.title || 'Kindly Reply';
     var deadlineTxt = rsvp.deadline ? ' by ' + fmt(rsvp.deadline, {month:'long', day:'numeric'}) : '';
     $('#rv-lede').textContent = (rsvp.lede || '') + deadlineTxt + '.';
+    // Admin switch: rsvp.open === false stops all replies
+    var rsvpClosed = rsvp.open === false;
+    $('#rv-closed').style.display = rsvpClosed ? 'block' : 'none';
+    if(rsvpClosed){ $('#rsvp-form').style.display = 'none'; $('#rv-lede').style.display = 'none'; }
+    else { $('#rv-lede').style.display = ''; if($('#rsvp-success').style.display !== 'block'){ $('#rsvp-form').style.display = ''; } }
 
     var sel = $('#f-meal');
     sel.innerHTML = '';
@@ -1448,6 +1456,7 @@
     e.preventDefault();
     var err = $('#rsvp-error'); err.textContent='';
     if(sending) return; // ignore double-clicks
+    if((CFG.rsvp||{}).open === false){ err.textContent = t('rsvp_closed'); return; }
     if(!attend){ err.textContent=t('err_attend'); return; }
     var name = $('#f-name').value.trim();
     if(!name){ err.textContent=t('err_name'); return; }

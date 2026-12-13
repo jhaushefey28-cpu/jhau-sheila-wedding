@@ -142,6 +142,7 @@ type WeddingConfig = {
     title: string;
     lede: string;
     deadline: string;
+    open?: boolean;
     maxGuests: number;
     mealOptions: string[];
     askSongRequest: boolean;
@@ -946,6 +947,10 @@ function DetailsTab() {
       </Section>
 
       <Section title="RSVP form">
+        <label style={{ ...styles.fieldLabel, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, border: '1px solid ' + (cfg.rsvp.open === false ? '#C0504D' : '#4C7244'), background: cfg.rsvp.open === false ? '#FBECEC' : '#EEF5EA', fontSize: 15 }}>
+          <input type="checkbox" style={{ width: 20, height: 20 }} checked={cfg.rsvp.open !== false} onChange={(e) => set('rsvp', { ...cfg.rsvp, open: e.target.checked })} />
+          <span><b>{cfg.rsvp.open === false ? 'RSVP is CLOSED' : 'RSVP is OPEN'}</b> — {cfg.rsvp.open === false ? 'guests see "RSVP is now closed" and cannot reply.' : 'guests on the list can reply. Untick to stop replies.'} Remember to press Save.</span>
+        </label>
         <Row>
           <Field label="Title"><input style={styles.input} value={cfg.rsvp.title} onChange={(e) => set('rsvp', { ...cfg.rsvp, title: e.target.value })} /></Field>
           <Field label="Reply deadline"><input type="date" style={styles.input} value={cfg.rsvp.deadline} onChange={(e) => set('rsvp', { ...cfg.rsvp, deadline: e.target.value })} /></Field>
